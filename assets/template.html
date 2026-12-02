@@ -1,0 +1,440 @@
+<title>__TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: painel de controles em cima, números-resumo, trajetória larga, depois duas colunas de detalhe (medidores | Profiles) e premissas no fim */
+:root{
+  --bg:#f4f5fa; --surface:#ffffff; --surface2:#eef0f7; --ink:#16193a; --mut:#5d6283; --line:#dfe2ee;
+  --ds:#c27c1e; --ds-soft:#f6e6cc; --flex:#0f8f7a; --flex-soft:#d3efe9; --prof:#7a4fc4; --prof-soft:#e9e0f8;
+  --accent:#2b3a8f; --warn:#b4541a; --warn-soft:#fbe7da; --ok:#137a4a; --ok-soft:#dcf1e5;
+  --f-head:'Sora',ui-sans-serif,system-ui,sans-serif; --f-body:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif; --f-mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1124; --surface:#181b33; --surface2:#20243f; --ink:#e8e9f5; --mut:#9da2c4; --line:#2c3152;
+  --ds:#e3a04a; --ds-soft:#3a2c17; --flex:#3cc9ae; --flex-soft:#123b35; --prof:#a785ea; --prof-soft:#2e2350;
+  --accent:#9aa8f5; --warn:#f0a070; --warn-soft:#3d2619; --ok:#5fd39a; --ok-soft:#163626; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1124; --surface:#181b33; --surface2:#20243f; --ink:#e8e9f5; --mut:#9da2c4; --line:#2c3152;
+  --ds:#e3a04a; --ds-soft:#3a2c17; --flex:#3cc9ae; --flex-soft:#123b35; --prof:#a785ea; --prof-soft:#2e2350;
+  --accent:#9aa8f5; --warn:#f0a070; --warn-soft:#3d2619; --ok:#5fd39a; --ok-soft:#163626; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5;margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-head);text-wrap:balance;margin:0}
+h1{font-size:clamp(22px,3vw,30px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:15px;font-weight:600}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.sub{color:var(--mut);max-width:75ch}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+header{display:flex;flex-direction:column;gap:6px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;min-width:0}
+.card .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.card .hd p{margin:0;color:var(--mut);font-size:12.5px}
+/* controles */
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px 22px;background:var(--surface2);border-radius:12px;padding:16px 18px}
+.ctl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ctl label,.ctl .lb{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between;gap:8px}
+.ctl label b{font-family:var(--f-mono);color:var(--ink);letter-spacing:0;text-transform:none;font-size:13px}
+.ctl small{color:var(--mut);font-size:11.5px;line-height:1.35}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:2px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:var(--mut);font:600 12.5px var(--f-body);padding:6px 11px;border-radius:6px;cursor:pointer}
+.seg button.on{background:var(--accent);color:var(--surface)}
+.seg button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.two:has(> [hidden]){grid-template-columns:1fr}
+.showbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.showbar .lb{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.tg{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--mut);font:600 12.5px var(--f-body);padding:6px 12px;border-radius:999px;cursor:pointer}
+.tg i{width:10px;height:10px;border-radius:50%;border:2px solid var(--c);background:transparent}
+.tg[aria-pressed="true"]{color:var(--ink);border-color:var(--c)}
+.tg[aria-pressed="true"] i{background:var(--c)}
+.tg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.kpi{border-top:4px solid var(--c);display:flex;flex-direction:column;gap:4px}
+.kpi .t{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.kpi .v{font-family:var(--f-head);font-size:clamp(26px,3.4vw,36px);font-weight:700;color:var(--c);line-height:1.1}
+.kpi .v span{font-size:14px;font-weight:500;color:var(--mut);margin-left:4px}
+.kpi .s{font-size:12.5px;color:var(--mut)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.chip{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--surface2);color:var(--ink)}
+.chip.best{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+/* grid */
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--mut);font-family:var(--f-body);font-size:11px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.legend i.dash{background:repeating-linear-gradient(90deg,var(--flex) 0 4px,transparent 4px 7px)!important}
+/* medidores */
+.mrow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.mrow:last-child{border:0}
+.mrow .nm{font-weight:600;font-size:13px;grid-row:span 2;align-self:center}
+.mrow .nm small{display:block;font-weight:400;color:var(--mut);font-size:11px}
+.bar{display:flex;align-items:center;gap:8px;font-size:11.5px}
+.bar .tr{flex:1;height:10px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.bar .fl{height:100%;border-radius:3px}
+.bar .vl{width:92px;text-align:right;color:var(--mut)}
+.tag{font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:4px;background:var(--ok-soft);color:var(--ok);white-space:nowrap}
+.tag.p{background:var(--prof-soft);color:var(--prof)}
+/* profiles */
+.stat{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.stat:last-child{border:0}
+.stat span:first-child{color:var(--mut)}
+.callout{background:var(--prof-soft);border-radius:10px;padding:12px 14px;font-size:13px;margin-top:10px}
+.callout b{color:var(--prof)}
+.limits{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.lim{background:var(--surface2);border-radius:8px;padding:8px 10px;font-size:12px}
+.lim b{display:block;font-family:var(--f-mono);font-size:14px}
+.lim.over{background:var(--warn-soft);color:var(--warn)}
+/* tabelas */
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:6px 8px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+details summary{cursor:pointer;font-weight:600;font-family:var(--f-head)}
+.inp{width:110px;font:13px var(--f-mono);padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);text-align:right}
+ul.notes{margin:0;padding-left:18px;color:var(--ink);font-size:13px;display:flex;flex-direction:column;gap:5px}
+footer{color:var(--mut);font-size:11.5px;text-align:center;max-width:90ch;margin:0 auto}
+@media (max-width:900px){.two{grid-template-columns:1fr}}}
+@media (max-width:520px){.mrow{grid-template-columns:1fr}.mrow .nm{grid-row:auto}.limits{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.fl{transition:width .35s ease}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Data 360 · Projeção de consumo para os próximos 12 meses</div>
+    <h1 id="h-title">—</h1>
+    <p class="sub" id="h-sub">—</p>
+  </header>
+
+  <section class="controls" aria-label="Variáveis da simulação">
+    <div class="ctl"><label for="g-base">Crescimento da base de clientes <b id="g-base-v">—</b></label>
+      <input type="range" id="g-base" min="-20" max="100" step="1"><small>Mais perfis ingeridos, unificados e lidos pelos segmentos.</small></div>
+    <div class="ctl"><label for="g-camp">Crescimento de campanhas e disparos <b id="g-camp-v">—</b></label>
+      <input type="range" id="g-camp" min="-20" max="200" step="1"><small>Mais segmentos, réguas, refreshes e ativações.</small></div>
+    <div class="ctl"><label for="g-opt">Otimização de segmentação <b id="g-opt-v">—</b></label>
+      <input type="range" id="g-opt" min="0" max="50" step="1"><small>Redução de linhas lidas por segmento (refresh incremental, filtros por data, menos tabelas cruzadas).</small></div>
+    <div class="ctl" id="ctl-pn"><label for="p-n">Perfis contratados em Profiles <b id="p-n-v">—</b></label>
+      <input type="range" id="p-n" min="1" max="150" step="1"><small id="p-n-src">—</small></div>
+    <div class="ctl" id="ctl-ped"><span class="lb">Edição de Profiles</span>
+      <div class="seg" id="p-ed"><button data-v="standard">Standard</button><button data-v="enterprise">Enterprise</button></div>
+      <small>Standard: 100 segmentos, 25 CIs, 25 transforms. Enterprise: 500, 100, 100.</small></div>
+    <div class="ctl"><span class="lb">Ponto de partida</span>
+      <div class="seg" id="b-mode"><button data-v="ultimo">Último mês</button><button data-v="media3">Média 3 meses</button></div>
+      <span class="lb" style="margin-top:6px">Unidade dos gráficos</span>
+      <div class="seg" id="u-mode"><button data-v="mes">Créditos/mês</button><button data-v="ano">Anualizado</button></div></div>
+  </section>
+
+  <div class="showbar" id="show" role="group" aria-label="Modelos exibidos"><span class="lb">Comparar</span><button class="tg" data-k="ds" style="--c:var(--ds)"><i></i>Data Services</button><button class="tg" data-k="fx" style="--c:var(--flex)"><i></i>Flex Credits</button><button class="tg" data-k="pf" style="--c:var(--prof)"><i></i>Profiles + Flex</button></div>
+  <section class="kpis" aria-label="Total dos próximos 12 meses">
+    <div class="card kpi" id="kc-ds" style="--c:var(--ds)"><div class="t">Data Services</div><div class="v num" id="k-ds">—</div><div class="s">Modelo atual, sem faixas de volume, ingestão cobrada.</div><div class="chips" id="c-ds"></div></div>
+    <div class="card kpi" id="kc-fx" style="--c:var(--flex)"><div class="t">Flex Credits</div><div class="v num" id="k-fx">—</div><div class="s">Ingestão batch e Zero-Copy grátis, multiplicadores por volume.</div><div class="chips" id="c-fx"></div></div>
+    <div class="card kpi" id="kc-pf" style="--c:var(--prof)"><div class="t">Profiles + Flex</div><div class="v num" id="k-pf">—</div><div class="s" id="k-pf-s">—</div><div class="chips" id="c-pf"></div></div>
+  </section>
+
+  <section class="card">
+    <div class="hd"><h2>Trajetória de consumo</h2><p id="traj-sub">—</p></div>
+    <div id="traj"></div>
+    <div class="legend">
+      <span id="lg-ds"><i style="background:var(--ds)"></i>Data Services (realizado e projetado)</span>
+      <span id="lg-fxh"><i class="dash"></i>Flex, estimado sobre o realizado</span>
+      <span id="lg-fx"><i style="background:var(--flex)"></i>Flex projetado</span>
+      <span id="lg-pf"><i style="background:var(--prof)"></i>Profiles + Flex projetado</span>
+    </div>
+  </section>
+
+  <div class="two">
+    <section class="card" id="card-m">
+      <div class="hd"><h2>Medidor a medidor</h2><div class="seg" id="m-per"><button data-v="hoje">Hoje</button><button data-v="m12">Mês 12</button></div></div>
+      <p class="sub" style="font-size:12.5px;margin:-4px 0 8px">Créditos por mês em cada modelo. Medidores que viram um só no Flex dividem as faixas de volume.</p>
+      <div id="meters"></div>
+    </section>
+    <section class="card" id="card-pf">
+      <div class="hd"><h2>Profiles + Flex</h2><p id="pf-ed">—</p></div>
+      <div id="pf"></div>
+    </section>
+  </div>
+
+  <section class="card" id="card-tiers">
+    <div class="hd"><h2>Multiplicadores por volume no Flex</h2><p>Faixas por medidor, reiniciam todo mês. O preço do crédito não muda; cai o número de créditos por linha.</p></div>
+    <div class="tbl"><table id="tiers"></table></div>
+  </section>
+
+  <section class="card">
+    <div class="hd"><h2>Como cada alavanca move cada medidor</h2><p>Crescimento do medidor = (1 + base)<sup>peso base</sup> × (1 + campanhas)<sup>peso campanhas</sup></p></div>
+    <div class="tbl"><table id="elas"></table></div>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <h2 style="margin-bottom:10px">Premissas e pontos a validar</h2>
+      <ul class="notes" id="notes"></ul>
+    </section>
+    <section class="card">
+      <details id="det-base"><summary>Dados de partida por medidor (editáveis)</summary>
+        <p class="sub" style="font-size:12.5px">Créditos Data Services anualizados do mês de referência, como no painel de consumo do cliente. Alterar aqui recalcula tudo.</p>
+        <div class="tbl"><table id="basetbl"></table></div>
+      </details>
+    </section>
+  </div>
+
+  <footer id="foot">—</footer>
+</div>
+
+<script id="config" type="application/json">__CONFIG__</script>
+<script>
+'use strict';
+const CFG = JSON.parse(document.getElementById('config').textContent);
+
+// ---------- Rate cards (Flex 21/04/2026 · Data Services ago/2025) ----------
+const TIERS = { limits: [300000, 1500000, 12500000], rates: [1, 0.8, 0.4, 0.2] };
+const FLEX = {
+  prep:{n:'Data 360 Prep',r:40}, unification:{n:'Data 360 Unification',r:75000}, segmentation:{n:'Data 360 Segmentation',r:50},
+  activation:{n:'Data 360 Activation',r:60}, zerocopy:{n:'Zero-Copy Sharing Out',r:60}, queries:{n:'Data 360 Queries',r:3},
+  unstructured:{n:'Unstructured Processing',r:150}, intelligent:{n:'Intelligent Processing',r:600},
+  streaming:{n:'Streaming Pipeline',r:3500}, realtime:{n:'Real-Time Pipeline',r:250000}
+};
+const PROF_COVER = { prep:1, unification:1, segmentation:1, activation:1 };
+// grupo: 'ds' = Data Services Credits, 'sa' = Segmentation & Activation credits (como no painel do cliente)
+const DS = {
+  batch_ingest:{n:'Batch Data Ingest',r:2000,fx:null,g:'ds'},
+  stream_ingest:{n:'Streaming Data Ingest',r:5000,fx:'streaming',g:'ds'},
+  batch_transform:{n:'Batch Data Transform',r:400,fx:'prep',g:'ds'},
+  stream_transform:{n:'Streaming Data Transform',r:5000,fx:'streaming',g:'ds'},
+  identity_res:{n:'Identity Resolution',r:100000,fx:'unification',g:'ds'},
+  batch_ci:{n:'Batch CI',r:15,fx:'prep',g:'ds'},
+  stream_ci:{n:'Streaming CI',r:800,fx:'streaming',g:'ds'},
+  query:{n:'Query',r:2,fx:'queries',g:'ds'},
+  profile_api:{n:'Profile API',r:900,fx:'queries',g:'ds'},
+  share_out:{n:'Data Share Rows Shared (Data Out)',r:800,fx:'zerocopy',g:'ds'},
+  federation:{n:'Data Federation / Sharing Rows Accessed',r:70,fx:null,g:'ds'},
+  inferences:{n:'Inferences',r:3500,fx:null,g:'ds'},
+  stream_actions:{n:'Streaming Actions',r:800,fx:'streaming',g:'ds'},
+  internal_pipeline:{n:'Internal Data Pipeline',r:2000,fx:null,g:'ds'},
+  segmentation:{n:'Segmentation',r:20,fx:'segmentation',g:'sa'},
+  activate_stream:{n:'Activate DMO - Streaming',r:1600,fx:'streaming',g:'sa'},
+  activation:{n:'Activation',r:10,fx:'activation',g:'sa'},
+  realtime:{n:'Sub-second Real-Time Events',r:70000,fx:'realtime',g:'ds'},
+  unstructured:{n:'Unstructured Data Processed (MB)',r:60,fx:'unstructured',g:'ds'},
+  intelligent:{n:'Intelligent Processing (MB)',r:750,fx:'intelligent',g:'ds'}
+};
+// Pesos das alavancas por caso de uso: [peso base de clientes, peso campanhas]
+const PRESETS = {
+  marketing_outbound:{n:'Marketing, campanhas e réguas outbound', w:{
+    batch_ingest:[1,.3],stream_ingest:[1,.5],batch_transform:[1,.3],stream_transform:[1,.5],identity_res:[1,0],batch_ci:[1,.5],stream_ci:[1,.5],
+    query:[.5,.5],profile_api:[.5,.5],share_out:[1,.3],federation:[1,.3],inferences:[1,.5],stream_actions:[1,1],internal_pipeline:[1,.3],
+    segmentation:[1,1],activate_stream:[1,1],activation:[1,1],realtime:[1,.5],unstructured:[0,0],intelligent:[0,0]}},
+  personalizacao_rt:{n:'Personalização em tempo real (web e app)', w:{
+    batch_ingest:[1,0],stream_ingest:[1,.5],batch_transform:[1,.2],stream_transform:[1,.5],identity_res:[1,0],batch_ci:[1,.3],stream_ci:[1,.7],
+    query:[1,.5],profile_api:[1,1],share_out:[1,0],federation:[1,0],inferences:[1,1],stream_actions:[1,1],internal_pipeline:[1,0],
+    segmentation:[1,.7],activate_stream:[1,1],activation:[1,.7],realtime:[1,1],unstructured:[0,0],intelligent:[0,0]}},
+  servico_agentforce:{n:'Atendimento e Agentforce', w:{
+    batch_ingest:[1,0],stream_ingest:[1,.5],batch_transform:[1,0],stream_transform:[1,.5],identity_res:[1,0],batch_ci:[1,.3],stream_ci:[1,.5],
+    query:[.5,1],profile_api:[.5,1],share_out:[1,0],federation:[1,.5],inferences:[.5,1],stream_actions:[.5,1],internal_pipeline:[1,0],
+    segmentation:[1,.3],activate_stream:[1,.5],activation:[1,.3],realtime:[.5,1],unstructured:[0,1],intelligent:[0,1]}},
+  analytics_lake:{n:'Analytics e data lake', w:{
+    batch_ingest:[1,0],stream_ingest:[1,0],batch_transform:[1,.5],stream_transform:[1,0],identity_res:[1,0],batch_ci:[1,1],stream_ci:[1,.5],
+    query:[1,1],profile_api:[1,.5],share_out:[1,1],federation:[1,1],inferences:[1,.5],stream_actions:[1,.5],internal_pipeline:[1,0],
+    segmentation:[1,.5],activate_stream:[1,.5],activation:[1,.5],realtime:[1,.5],unstructured:[0,0],intelligent:[0,0]}}
+};
+const PROF_ED = {
+  standard:{n:'Profiles Standard',eq:48,incl:1,lim:{seg:100,ci:25,tr:25}},
+  enterprise:{n:'Enterprise Profiles',eq:84,incl:2,lim:{seg:500,ci:100,tr:100}}
+};
+// Add-ons em créditos-equivalentes a preço de lista (US$ 9.000 por +10 segmentos, US$ 3.000 por +2 CIs ou +2 transforms; crédito a US$ 0,005)
+const ADDON = { seg:{pack:10,eq:1800000}, ci:{pack:2,eq:600000}, tr:{pack:2,eq:600000} };
+
+// ---------- Estado ----------
+const S = {
+  gb: CFG.alavancas?.base_clientes ?? 10, gc: CFG.alavancas?.campanhas ?? 20, opt: CFG.alavancas?.otimizacao_segmentacao ?? 0,
+  pn: CFG.profiles?.perfis_milhoes ?? 10, ed: CFG.profiles?.edicao ?? 'enterprise',
+  bmode: CFG.baseline?.modo ?? 'ultimo', unit: CFG.unidade_padrao ?? 'mes', per: 'hoje',
+  par: CFG.premissas?.paridade_ds_flex ?? 1,
+  show: Object.fromEntries(['ds','fx','pf'].map(k=>[k,(CFG.mostrar||['ds','fx','pf']).includes(k)]))
+};
+const W = Object.assign({}, (PRESETS[CFG.caso_uso] || PRESETS.marketing_outbound).w, CFG.pesos || {});
+const MESES = CFG.baseline.meses; // { "Ago/26": {meter: anualizado}, ... } em ordem cronológica
+const MKEYS = Object.keys(MESES);
+let EDIT = null; // baseline editado pelo usuário (anualizado)
+
+// ---------- Motor ----------
+function tier(B){ let real=0, rest=B, cap=[TIERS.limits[0], TIERS.limits[1]-TIERS.limits[0], TIERS.limits[2]-TIERS.limits[1], Infinity];
+  for(let i=0;i<4&&rest>0;i++){ const r=TIERS.rates[i], used=Math.min(rest, cap[i]/r); real+=used*r; rest-=used; } return real; }
+function baselineAnnual(){
+  if (EDIT) return EDIT;
+  const ks = S.bmode==='media3' ? MKEYS.slice(-3) : MKEYS.slice(-1), out = {};
+  for (const id in DS) out[id] = ks.reduce((s,k)=>s+(+MESES[k][id]||0),0)/ks.length;
+  return out;
+}
+// dsMonth: créditos DS do mês por medidor → resultado nos três modelos
+function month(dsMonth){
+  const base = {}, contrib = {};
+  let ds = 0;
+  for (const id in dsMonth){ const c = dsMonth[id]||0; if(!c) continue; ds += c; const m = DS[id];
+    if (!m.fx) continue; const b = c / m.r * FLEX[m.fx].r; base[m.fx]=(base[m.fx]||0)+b; contrib[id]=b; }
+  const billed = {}; let fx=0, profMet=0;
+  for (const f in base){ billed[f]=tier(base[f]); fx+=billed[f]; if(!PROF_COVER[f]) profMet+=billed[f]; }
+  const perMeter = {}; // Flex alocado por medidor DS
+  for (const id in contrib){ const f=DS[id].fx; perMeter[id] = base[f] ? billed[f]*contrib[id]/base[f] : 0; }
+  return { ds: ds*S.par, fx, profMet, base, billed, perMeter };
+}
+function growth(id, m){
+  const w = W[id] || [1,0], t = m/12;
+  let g = Math.pow(1+S.gb/100, w[0]*t) * Math.pow(1+S.gc/100, w[1]*t);
+  if (id==='segmentation') g *= (1 - S.opt/100 * Math.min(1, m/3));
+  return g;
+}
+function projMonth(m){ const b = baselineAnnual(), o={}; for (const id in b) o[id] = b[id]/12*growth(id,m); return o; }
+function run(){
+  const proj = []; for (let m=1;m<=12;m++) proj.push(Object.assign({m}, month(projMonth(m)), {dsIn: projMonth(m)}));
+  const DSy = proj.reduce((s,p)=>s+p.ds,0), FXy = proj.reduce((s,p)=>s+p.fx,0), MET = proj.reduce((s,p)=>s+p.profMet,0);
+  const ed = PROF_ED[S.ed], N = S.pn*1e6;
+  const segEnd = (CFG.profiles?.segmentos||0)*Math.pow(1+S.gc/100, 1), ciEnd=(CFG.profiles?.cis||0)*Math.pow(1+S.gb/100,.5)*Math.pow(1+S.gc/100,.5), trEnd=(CFG.profiles?.transforms||0)*Math.pow(1+S.gb/100,.3);
+  const need = {seg:segEnd, ci:ciEnd, tr:trEnd}, packs={}; let addEq=0;
+  for (const k in need){ packs[k]=Math.max(0, Math.ceil((need[k]-ed.lim[k])/ADDON[k].pack)); addEq += packs[k]*ADDON[k].eq; }
+  const profEq = N*ed.eq, incl = N*ed.incl, over = Math.max(0, MET-incl), PFy = profEq + over + addEq;
+  // ponto de equilíbrio em perfis (Profiles+Flex = Flex)
+  let be = (FXy - addEq)/ed.eq; if (be*ed.incl < MET) be = (FXy - addEq - MET)/(ed.eq-ed.incl);
+  return { proj, DSy, FXy, MET, PFy, profEq, incl, over, addEq, packs, need, ed, N, be: Math.max(0,be) };
+}
+function histSeries(){
+  const H = CFG.historico; if (!H) return [];
+  return H.meses.map((lab,i)=>{
+    const tot = (H.ds[i]||0) + (H.sa[i]||0);
+    // mix: mês com detalhe mais próximo (mesmo mês ou o primeiro disponível depois)
+    let mk = MESES[lab] ? lab : (MKEYS.find(k=>H.meses.indexOf(k)>i) || MKEYS[0]);
+    const mix = MESES[mk]; let mDs=0,mSa=0; for(const id in mix){ if(DS[id].g==='sa') mSa+=+mix[id]||0; else mDs+=+mix[id]||0; }
+    const o={}; for(const id in mix){ const v=+mix[id]||0; o[id] = DS[id].g==='sa' ? (mSa? v*(H.sa[i]||0)/mSa:0) : (mDs? v*(H.ds[i]||0)/mDs:0); o[id]/=12; }
+    return { lab, ds: tot/12*S.par, fx: month(o).fx };
+  });
+}
+
+// ---------- Formatação ----------
+const fmt = (v)=>{ const a=Math.abs(v); if(a>=1e9) return (v/1e9).toLocaleString('pt-BR',{maximumFractionDigits:2})+' bi';
+  if(a>=1e6) return (v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:a>=1e8?0:1})+' mi'; if(a>=1e3) return (v/1e3).toLocaleString('pt-BR',{maximumFractionDigits:0})+' mil';
+  return v.toLocaleString('pt-BR',{maximumFractionDigits:0}); };
+const pct = (v)=> (v>0?'+':'')+v.toLocaleString('pt-BR',{maximumFractionDigits:0})+'%';
+const xf = (a,b)=> (a/b).toLocaleString('pt-BR',{maximumFractionDigits:1})+'×';
+const $ = (id)=>document.getElementById(id);
+const esc = (s)=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function addMonth(lab, k){ const M=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const [mm,yy]=lab.split('/'); let i=M.indexOf(mm)+k, y=+yy; y+=Math.floor(i/12); i=((i%12)+12)%12; return M[i]+'/'+String(y).padStart(2,'0'); }
+
+// ---------- Render ----------
+function niceMax(v){ const p=Math.pow(10,Math.floor(Math.log10(v||1))); for(const k of [1,1.5,2,2.5,3,4,5,6,8,10]) if(k*p>=v) return k*p; return 10*p; }
+function drawTraj(R){
+  const H = histSeries(), U = S.unit==='ano'?12:1, last = MKEYS[MKEYS.length-1];
+  const pts = [...H.map(h=>({lab:h.lab, ds:h.ds*U, fxh:h.fx*U})), ...R.proj.map(p=>({lab:addMonth(last,p.m), ds:p.ds*U, fx:p.fx*U, pf:R.PFy/12*U}))];
+  const w=1100,h=330,pl=64,pr=96,pt=16,pb=40, n=pts.length, iw=w-pl-pr, ih=h-pt-pb;
+  const V=S.show, ymax = niceMax(Math.max(1,...pts.map(p=>Math.max(V.ds?p.ds||0:0,V.fx?Math.max(p.fx||0,p.fxh||0):0,V.pf?p.pf||0:0)))*1.05);
+  const X=(i)=>pl+iw*(n===1?0:i/(n-1)), Y=(v)=>pt+ih*(1-v/ymax);
+  let s=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Trajetória de consumo por modelo">`;
+  for(let k=0;k<=4;k++){ const v=ymax*k/4; s+=`<line x1="${pl}" x2="${w-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`; }
+  const step = n>20?3:2; pts.forEach((p,i)=>{ if(i%step===0||i===n-1) s+=`<text x="${X(i)}" y="${h-pb+18}" text-anchor="middle">${p.lab}</text>`; });
+  const hi = H.length-1;
+  if (hi>=0){ s+=`<rect x="${X(hi)}" y="${pt}" width="${w-pr-X(hi)}" height="${ih}" fill="var(--surface2)" opacity=".6"/>`;
+    s+=`<line x1="${X(hi)}" x2="${X(hi)}" y1="${pt}" y2="${pt+ih}" stroke="var(--mut)" stroke-dasharray="3 3"/><text x="${X(hi)+6}" y="${pt+12}">projeção →</text>`; }
+  const path=(key,from,to)=>{ let d=''; for(let i=from;i<=to;i++){ const v=pts[i][key]; if(v==null) continue; d+=(d?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1);} return d; };
+  const lab=(i,v,c,dy)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${c}"/><text x="${X(i)+8}" y="${Y(v)+4+(dy||0)}" style="fill:${c};font-weight:600;font-family:var(--f-mono)">${fmt(v)}</text>`;
+  if (hi>=0 && V.fx){ s+=`<path d="${path('fxh',0,hi)}" fill="none" stroke="var(--flex)" stroke-width="2" stroke-dasharray="5 4" opacity=".8"/>`; }
+  // conexões hoje → projeção
+  if (hi>=0){ pts[hi].fx = pts[hi].fxh; }
+  if(V.ds) s+=`<path d="${path('ds',0,n-1)}" fill="none" stroke="var(--ds)" stroke-width="2.5"/>`;
+  if(V.fx) s+=`<path d="${path('fx',Math.max(0,hi),n-1)}" fill="none" stroke="var(--flex)" stroke-width="2.5"/>`;
+  if(V.pf) s+=`<path d="${path('pf',hi+1,n-1)}" fill="none" stroke="var(--prof)" stroke-width="2.5"/>`;
+  const e=pts[n-1]; const ys=[['ds',e.ds,'var(--ds)'],['fx',e.fx,'var(--flex)'],['pf',e.pf,'var(--prof)']].filter(a=>V[a[0]]).sort((a,b)=>Y(a[1])-Y(b[1]));
+  let lastY=-99; ys.forEach(([k,v,c])=>{ let dy=0; const yy=Y(v); if(yy-lastY<14) dy=lastY+14-yy; lastY=yy+dy; s+=lab(n-1,v,c,dy); });
+  if (hi>=0 && V.ds) s+=lab(hi,pts[hi].ds,'var(--ds)',-10);
+  s+='</svg>'; $('traj').innerHTML=s;
+  $('traj-sub').textContent = (S.unit==='ano'?'Créditos anualizados por mês':'Créditos por mês')+' · realizado até '+last+', projeção até '+addMonth(last,12);
+}
+function drawMeters(R){
+  const base = baselineAnnual(), mm = S.per==='hoje' ? month(Object.fromEntries(Object.entries(base).map(([k,v])=>[k,v/12]))) : R.proj[11];
+  const dsIn = S.per==='hoje' ? Object.fromEntries(Object.entries(base).map(([k,v])=>[k,v/12*S.par])) : Object.fromEntries(Object.entries(R.proj[11].dsIn).map(([k,v])=>[k,v*S.par]));
+  const ids = Object.keys(DS).filter(id=>(dsIn[id]||0)>0).sort((a,b)=>dsIn[b]-dsIn[a]);
+  const V=S.show, mx = Math.max(1,...ids.map(id=>Math.max(V.ds?dsIn[id]:0, V.fx?(mm.perMeter[id]||0):0)));
+  let s='';
+  for(const id of ids){ const d=dsIn[id], f=mm.perMeter[id]||0, fxm=DS[id].fx;
+    const tag = (!fxm && V.fx) ? '<span class="tag">grátis no Flex</span>' : (fxm && PROF_COVER[fxm] && V.pf ? '<span class="tag p">coberto por Profiles</span>' : '');
+    s+=`<div class="mrow"><div class="nm">${esc(DS[id].n)}<small>${fxm?'→ '+esc(FLEX[fxm].n):'sem medidor no Flex'}</small></div>
+      ${V.ds?`<div class="bar"><div class="tr"><div class="fl" style="width:${(d/mx*100).toFixed(2)}%;background:var(--ds)"></div></div><span class="vl num">${fmt(d)}</span>${V.fx?'':tag}</div>`:''}
+      ${V.fx?`<div class="bar"><div class="tr"><div class="fl" style="width:${(f/mx*100).toFixed(2)}%;background:var(--flex)"></div></div><span class="vl num">${f?fmt(f):'0'}</span>${tag}</div>`:''}</div>`; }
+  $('meters').innerHTML = s || '<p class="sub">Sem consumo informado.</p>';
+}
+function drawProfiles(R){
+  const ed=R.ed, lim=ed.lim;
+  $('pf-ed').textContent = ed.n+' · '+fmt(R.N)+' de perfis';
+  const best = R.PFy < R.FXy;
+  let s = `<div class="stat"><span>Perfis contratados (equivalente em créditos)</span><span class="num">${fmt(R.profEq)}</span></div>
+  <div class="stat"><span>Flex incluído (${ed.incl} crédito${ed.incl>1?'s':''} por perfil/ano)</span><span class="num">${fmt(R.incl)}</span></div>
+  <div class="stat"><span>Consumo fora da cobertura (Queries, Streaming, Real-Time…)</span><span class="num">${fmt(R.MET)}</span></div>
+  <div class="stat"><span>Flex adicional a comprar</span><span class="num">${fmt(R.over)}</span></div>
+  <div class="stat"><span>Add-ons de limite (equivalente em créditos)</span><span class="num">${fmt(R.addEq)}</span></div>
+  <div class="stat"><span><b>Total Profiles + Flex</b></span><span class="num"><b>${fmt(R.PFy)}</b></span></div>
+  <div class="limits">${['seg','ci','tr'].map(k=>{ const nm={seg:'Segmentos',ci:'Calculated Insights',tr:'Transforms'}[k], v=R.need[k], o=v>lim[k];
+    return `<div class="lim ${o?'over':''}">${nm}<b>${Math.round(v)} / ${lim[k]}</b>${o?'+'+R.packs[k]+' pacote'+(R.packs[k]>1?'s':''):'dentro do limite'}</div>`; }).join('')}</div>
+  ${!S.show.fx?'':`<div class="callout">${best
+    ? `Com ${fmt(R.N)} de perfis, <b>Profiles + Flex sai ${xf(R.FXy,R.PFy)} abaixo do Flex puro</b> e deixa o custo previsível mesmo se as campanhas crescerem mais que o previsto.`
+    : `Profiles + Flex empata com o Flex puro em <b>${fmt(R.be)} de perfis</b>. Acima disso o Flex é mais eficiente; Profiles entra como proteção contra crescimento imprevisível de segmentação e ativação.`}</div>`}`;
+  $('pf').innerHTML = s;
+}
+function drawTiers(R){
+  const b = month(Object.fromEntries(Object.entries(baselineAnnual()).map(([k,v])=>[k,v/12]))), e=R.proj[11];
+  const fs = Object.keys(FLEX).filter(f=>(b.base[f]||0)+(e.base[f]||0)>0);
+  let s='<thead><tr><th>Medidor Flex</th><th class="n">Créditos/1 mi linhas</th><th class="n">Base hoje</th><th class="n">Cobrado hoje</th><th class="n">Efetivo hoje</th><th class="n">Efetivo mês 12</th></tr></thead><tbody>';
+  for(const f of fs){ s+=`<tr><td>${FLEX[f].n}${PROF_COVER[f]?' <span class="tag p">Profiles</span>':''}</td><td class="n">${FLEX[f].r.toLocaleString('pt-BR')}</td><td class="n">${fmt(b.base[f]||0)}</td><td class="n">${fmt(b.billed[f]||0)}</td>
+    <td class="n">${b.base[f]? Math.round(b.billed[f]/b.base[f]*100)+'%':'—'}</td><td class="n">${e.base[f]? Math.round(e.billed[f]/e.base[f]*100)+'%':'—'}</td></tr>`; }
+  s+=`</tbody>`; s+=`<caption style="caption-side:bottom;text-align:left;color:var(--mut);font-size:11.5px;padding-top:8px">Faixas: até 300 mil créditos ×1,0 · até 1,5 mi ×0,8 · até 12,5 mi ×0,4 · acima ×0,2 (créditos consumidos no mês, por medidor).</caption>`;
+  $('tiers').innerHTML=s;
+}
+function drawElas(){
+  const base=baselineAnnual(); const ids=Object.keys(DS).filter(id=>base[id]>0);
+  let s='<thead><tr><th>Medidor</th><th class="n">Peso base</th><th class="n">Peso campanhas</th><th class="n">Crescimento em 12 meses</th></tr></thead><tbody>';
+  for(const id of ids){ const w=W[id]||[1,0]; s+=`<tr><td>${esc(DS[id].n)}</td><td class="n">${w[0].toLocaleString('pt-BR')}</td><td class="n">${w[1].toLocaleString('pt-BR')}</td><td class="n">${pct((growth(id,12)-1)*100)}</td></tr>`; }
+  $('elas').innerHTML=s+'</tbody>';
+}
+function drawBase(){
+  if ($('basetbl').dataset.done) return; const b=baselineAnnual();
+  let s='<thead><tr><th>Medidor Data Services</th><th class="n">Créditos/1 mi</th><th class="n">Anualizado (mi)</th></tr></thead><tbody>';
+  for(const id in DS){ s+=`<tr><td>${esc(DS[id].n)}</td><td class="n">${DS[id].r.toLocaleString('pt-BR')}</td><td class="n"><input class="inp" id="bi-${id}" data-id="${id}" type="number" min="0" step="1" value="${Math.round((b[id]||0)/1e6)}"></td></tr>`; }
+  $('basetbl').innerHTML=s+'</tbody>'; $('basetbl').dataset.done=1;
+  $('basetbl').addEventListener('input',()=>{ EDIT={}; $('basetbl').querySelectorAll('input').forEach(i=>EDIT[i.dataset.id]=(+i.value||0)*1e6); render(); });
+}
+function render(){
+  $('g-base-v').textContent=pct(S.gb); $('g-camp-v').textContent=pct(S.gc); $('g-opt-v').textContent='−'+S.opt+'%'; $('p-n-v').textContent=S.pn+' mi';
+  document.querySelectorAll('.seg').forEach(g=>{ const key={'p-ed':'ed','b-mode':'bmode','u-mode':'unit','m-per':'per'}[g.id]; g.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.v===S[key])); });
+  const R = run();
+  $('k-ds').innerHTML=fmt(R.DSy)+'<span>créditos</span>'; $('k-fx').innerHTML=fmt(R.FXy)+'<span>créditos</span>'; $('k-pf').innerHTML=fmt(R.PFy)+'<span>créd. equiv.</span>';
+  $('k-pf-s').textContent = R.ed.n+' para '+fmt(R.N)+' de perfis, mais o Flex do que fica fora da cobertura.';
+  const V=S.show, vis=[V.ds&&R.DSy,V.fx&&R.FXy,V.pf&&R.PFy].filter(v=>v!==false), one=vis.length<2, mn=Math.min(...vis), chip=(v)=> one?'':`<span class="chip ${v===mn?'best':''}">${v===mn?'Menor consumo':xf(v,mn)+' do menor'}</span>`;
+  const hoje = month(Object.fromEntries(Object.entries(baselineAnnual()).map(([k,v])=>[k,v/12])));
+  const bA=baselineAnnual(); let hSa=0,hDs=0; for(const id in bA){ if(DS[id].g==='sa') hSa+=bA[id]*S.par; else hDs+=bA[id]*S.par; }
+  $('c-ds').innerHTML=chip(R.DSy)+`<span class="chip">hoje: ${fmt(hoje.ds*12)}/ano</span><span class="chip">${fmt(hDs)} Data Services + ${fmt(hSa)} Segmentação e Ativação</span>`;
+  $('c-fx').innerHTML=chip(R.FXy)+(V.ds?`<span class="chip best">${xf(R.DSy,R.FXy)} menos que DS</span>`:'');
+  $('c-pf').innerHTML=chip(R.PFy)+(R.over>0?`<span class="chip warn">+${fmt(R.over)} Flex extra</span>`:'')+(R.addEq>0?`<span class="chip warn">add-ons de limite</span>`:'');
+  for(const k of ['ds','fx','pf']){ $('kc-'+k).hidden=!V[k]; $('lg-'+k).hidden=!V[k]; }
+  $('lg-fxh').hidden=!V.fx; $('card-pf').hidden=!V.pf; $('ctl-pn').hidden=!V.pf; $('ctl-ped').hidden=!V.pf;
+  $('card-m').hidden=!(V.ds||V.fx); $('card-tiers').hidden=!(V.fx||V.pf);
+  document.querySelectorAll('#show .tg').forEach(b=>b.setAttribute('aria-pressed', V[b.dataset.k]?'true':'false'));
+  drawTraj(R); drawMeters(R); drawProfiles(R); drawTiers(R); drawElas(); drawBase();
+}
+function init(){
+  $('h-title').textContent = CFG.cliente + ': Data Services, Flex e Profiles';
+  $('h-sub').textContent = (CFG.caso_uso_desc || (PRESETS[CFG.caso_uso]||PRESETS.marketing_outbound).n) + '. Ponto de partida: consumo real em ' + MKEYS[MKEYS.length-1] + ', convertido medidor a medidor.';
+  $('p-n-src').textContent = CFG.profiles?.fonte || 'Quantidade de perfis engajados, a validar com o cliente.';
+  $('notes').innerHTML = (CFG.notas||[]).map(n=>`<li>${esc(n)}</li>`).join('');
+  $('foot').textContent = 'Estimativa a partir das premissas listadas, não é cotação. Rate cards: Flex Credits (21/04/2026) e Data Services (ago/2025). Profiles convertido em créditos-equivalentes a preço de lista; Data Services comparado 1:1 com Flex'+(S.par!==1?' (ajustado ×'+S.par+')':'')+'. Private Connect e storage ficam fora da comparação.';
+  const bind=(id,key)=>{ const el=$(id); el.value=S[key]; el.addEventListener('input',()=>{S[key]=+el.value; render();}); };
+  bind('g-base','gb'); bind('g-camp','gc'); bind('g-opt','opt'); bind('p-n','pn');
+  const seg=(id,key)=>$(id).addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; S[key]=b.dataset.v; if(key==='bmode'){EDIT=null; $('basetbl').dataset.done=''; } render(); });
+  $('show').addEventListener('click',e=>{ const b=e.target.closest('.tg'); if(!b) return; const k=b.dataset.k;
+    if (S.show[k] && Object.values(S.show).filter(Boolean).length===1) return; S.show[k]=!S.show[k]; render(); });
+  seg('p-ed','ed'); seg('b-mode','bmode'); seg('u-mode','unit'); seg('m-per','per');
+  render();
+}
+init();
+</script>

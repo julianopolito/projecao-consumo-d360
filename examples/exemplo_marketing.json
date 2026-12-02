@@ -1,0 +1,123 @@
+{
+  "cliente": "CLIENTE_EXEMPLO",
+  "caso_uso": "marketing_outbound",
+  "caso_uso_desc": "Marketing com campanhas e réguas outbound multicanal (exemplo fictício)",
+  "unidade_padrao": "mes",
+  "historico": {
+    "fonte": "Exemplo fictício",
+    "meses": [
+      "Set/25",
+      "Out/25",
+      "Nov/25",
+      "Dez/25",
+      "Jan/26",
+      "Fev/26",
+      "Mar/26",
+      "Abr/26",
+      "Mai/26",
+      "Jun/26",
+      "Jul/26",
+      "Ago/26",
+      "Set/26",
+      "Out/26",
+      "Nov/26"
+    ],
+    "ds": [
+      777537301,
+      937503674,
+      571550295,
+      573000000,
+      613883103,
+      718665541,
+      788645745,
+      675000000,
+      692439835,
+      660000000,
+      672000000,
+      675508591,
+      1267442257,
+      1523393971,
+      1614633779
+    ],
+    "sa": [
+      10066956,
+      45784579,
+      109098852,
+      144000000,
+      163126123,
+      240000000,
+      259798408,
+      293038600,
+      308153071,
+      398344399,
+      412232513,
+      431576773,
+      480000000,
+      537107628,
+      524766157
+    ]
+  },
+  "baseline": {
+    "modo": "ultimo",
+    "meses": {
+      "Ago/26": {
+        "batch_ingest": 608100000,
+        "batch_transform": 20400000,
+        "stream_transform": 24720000,
+        "batch_ci": 4920000,
+        "query": 4920000,
+        "federation": 12360000,
+        "segmentation": 382620000,
+        "activation": 48960000
+      },
+      "Set/26": {
+        "batch_ingest": 612000000,
+        "batch_transform": 558720000,
+        "stream_transform": 76500000,
+        "batch_ci": 4920000,
+        "federation": 15300000,
+        "segmentation": 423960000,
+        "activation": 56040000
+      },
+      "Out/26": {
+        "batch_ingest": 642540000,
+        "batch_transform": 821880000,
+        "stream_transform": 4920000,
+        "batch_ci": 28260000,
+        "query": 10440000,
+        "federation": 15360000,
+        "segmentation": 478200000,
+        "activation": 58920000
+      },
+      "Nov/26": {
+        "batch_ingest": 615360000,
+        "batch_transform": 920580000,
+        "batch_ci": 48240000,
+        "query": 15240000,
+        "federation": 15240000,
+        "segmentation": 466140000,
+        "activation": 58620000
+      }
+    }
+  },
+  "alavancas": {
+    "base_clientes": 15,
+    "campanhas": 30,
+    "otimizacao_segmentacao": 0
+  },
+  "profiles": {
+    "perfis_milhoes": 20,
+    "edicao": "enterprise",
+    "segmentos": 150,
+    "cis": 20,
+    "transforms": 30,
+    "fonte": "Exemplo: perfis engajados nas réguas, a validar."
+  },
+  "premissas": {
+    "paridade_ds_flex": 1
+  },
+  "notas": [
+    "Exemplo fictício para ilustrar o formato.",
+    "Validar com o cliente: perfis engajados, segmentos ativos, CIs e transforms."
+  ]
+}
